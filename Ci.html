@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的动态待办清单</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      box-shadow: var(--shadow), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #64748b;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    #taskInput {
+      flex: 1;
+      padding: 0.9rem 1.2rem;
+      border: 2px solid var(--border);
+      border-radius: 1rem;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f9fafb;
+      color: var(--text);
+    }
+
+    #taskInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      background: white;
+    }
+
+    #addBtn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 1.8rem;
+      border-radius: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    #addBtn:hover {
+      background: #4338ca;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.2rem;
+      background: #f8fafc;
+      border-radius: 1rem;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border);
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .task-item:hover {
+      border-color: #c7d2fe;
+      background: #f0f4ff;
+    }
+
+    .task-check {
+      width: 1.3rem;
+      height: 1.3rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 1rem;
+      color: var(--text);
+      word-break: break-word;
+      transition: all 0.2s;
+    }
+
+    .completed .task-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 0.3rem;
+      border-radius: 0.5rem;
+      transition: all 0.2s;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+      background: #fee2e2;
+      transform: scale(1.1);
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #94a3b8;
+      padding: 2rem 0;
+      font-size: 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 1rem;
+      background: #f8fafc;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    #clearCompleted {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      border-radius: 0.7rem;
+      cursor: pointer;
+      color: #64748b;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    #clearCompleted:hover {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>✅ 动态待办</h1>
+      <p class="subtitle">无需服务器，数据保存在你的浏览器里</p>
+      
+      <div class="input-group">
+        <input type="text" id="taskInput" placeholder="写一个任务..." autocomplete="off">
+        <button id="addBtn">➕ 添加</button>
+      </div>
+
+      <ul id="taskList" class="task-list">
+        <!-- 动态生成任务会出现在这里 -->
+      </ul>
+
+      <div id="emptyMessage" class="empty-message" style="display: none;">
+        📋 任务列表空空如也，添加一条吧
+      </div>
+
+      <div class="stats">
+        <span id="taskCount">0 个任务</span>
+        <button id="clearCompleted">清除已完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- 数据管理 ----------
+    // 从 localStorage 读取任务，如果没有则返回空数组
+    function loadTasks() {
+      const stored = localStorage.getItem('myTodoTasks');
+      return stored ? JSON.parse(stored) : [];
+    }
+
+    // 保存任务到 localStorage
+    function saveTasks(tasks) {
+      localStorage.setItem('myTodoTasks', JSON.stringify(tasks));
+    }
+
+    // 当前任务列表（内存中的数据）
+    let tasks = loadTasks();
+
+    // ---------- DOM 元素 ----------
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const taskCountSpan = document.getElementById('taskCount');
+    const clearCompletedBtn = document.getElementById('clearCompleted');
+
+    // ---------- 渲染界面 ----------
+    function render() {
+      // 清空列表
+      taskList.innerHTML = '';
+
+      if (tasks.length === 0) {
+        emptyMessage.style.display = 'block';
+        taskList.style.display = 'none';
+      } else {
+        emptyMessage.style.display = 'none';
+        taskList.style.display = 'flex';
+      }
+
+      // 遍历任务数组，创建 DOM 元素
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        
+        // 复选框
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'task-check';
+        checkbox.checked = task.completed;
+        checkbox.addEventListener('change', () => toggleTask(index));
+        
+        // 任务文字
+        const textSpan = document.createElement('span');
+        textSpan.className = 'task-text';
+        textSpan.textContent = task.text;
+        
+        // 删除按钮
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.innerHTML = '🗑️';
+        deleteBtn.title = '删除任务';
+        deleteBtn.addEventListener('click', () => deleteTask(index));
+        
+        li.appendChild(checkbox);
+        li.appendChild(textSpan);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      // 更新统计信息
+      const completedCount = tasks.filter(t => t.completed).length;
+      taskCountSpan.textContent = `${tasks.length} 个任务 · ${completedCount} 已完成`;
+    }
+
+    // ---------- 操作函数 ----------
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === '') {
+        taskInput.placeholder = '请输入点内容再添加...';
+        taskInput.classList.add('shake');
+        setTimeout(() => {
+          taskInput.placeholder = '写一个任务...';
+          taskInput.classList.remove('shake');
+        }, 1500);
+        return;
+      }
+      
+      // 新任务对象
+      const newTask = {
+        id: Date.now(),        // 唯一标识（时间戳）
+        text: text,
+        completed: false
+      };
+      
+      tasks.push(newTask);
+      saveTasks(tasks);
+      taskInput.value = '';
+      taskInput.focus();
+      render();
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks(tasks);
+      render();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks(tasks);
+      render();
+    }
+
+    function clearCompleted() {
+      tasks = tasks.filter(task => !task.completed);
+      saveTasks(tasks);
+      render();
+    }
+
+    // ---------- 事件绑定 ----------
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+    clearCompletedBtn.addEventListener('click', clearCompleted);
+
+    // ---------- 初始化 ----------
+    render();
+    taskInput.focus();
+  </script>
+</body>
+</html>
